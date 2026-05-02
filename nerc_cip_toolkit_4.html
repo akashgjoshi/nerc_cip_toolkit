@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NERC CIP Compliance Platform — Advanced Audit Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0d1b2a;
+  --navy-mid: #1a2f45;
+  --navy-light: #243b55;
+  --steel: #2e4a6b;
+  --accent: #00c9a7;
+  --accent-dim: rgba(0,201,167,0.15);
+  --accent-border: rgba(0,201,167,0.4);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.15);
+  --red: #e74c3c;
+  --red-dim: rgba(231,76,60,0.12);
+  --green: #27ae60;
+  --green-dim: rgba(39,174,96,0.12);
+  --text: #e8edf2;
+  --text-muted: #8fa4bc;
+  --text-dim: #536d87;
+  --border: rgba(255,255,255,0.07);
+  --border-mid: rgba(255,255,255,0.12);
+  --card: rgba(26,47,69,0.6);
+  --card-solid: #1a2f45;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --serif: 'IBM Plex Serif', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,201,167,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,201,167,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: rgba(13,27,42,0.95);
+  border-bottom: 1px solid var(--border-mid);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  backdrop-filter: blur(12px);
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 20px; height: 20px; }
+
+.logo-text { line-height: 1.2; }
+.logo-text .brand { font-size: 0.75rem; font-family: var(--mono); color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; }
+.logo-text .product { font-size: 1.05rem; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.session-id {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.print-btn {
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  color: var(--text-muted);
+  padding: 7px 16px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.print-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── SIDEBAR NAV ── */
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 68px);
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: rgba(13,27,42,0.8);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: sticky;
+  top: 68px;
+  height: calc(100vh - 68px);
+  overflow-y: auto;
+  backdrop-filter: blur(8px);
+}
+
+.sidebar-section-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  padding: 16px 20px 8px;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  position: relative;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.04); }
+.nav-item.active { background: var(--accent-dim); border-left-color: var(--accent); }
+
+.nav-item-num {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-item-num { color: var(--accent); }
+
+.nav-item-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.nav-item.active .nav-item-label { color: var(--text); }
+
+.nav-item-score {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.score-na { background: rgba(255,255,255,0.06); color: var(--text-dim); }
+.score-pass { background: var(--green-dim); color: var(--green); }
+.score-warn { background: var(--amber-dim); color: var(--amber); }
+.score-fail { background: var(--red-dim); color: var(--red); }
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.sidebar-summary {
+  padding: 16px 20px;
+  margin: 8px 12px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+}
+
+.sidebar-summary .s-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sidebar-summary .s-score {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.sidebar-summary .s-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  padding: 40px;
+  max-width: 900px;
+}
+
+.module { display: none; }
+.module.active { display: block; animation: fadeUp 0.35s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.module-header {
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.module-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.module-title {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+
+.module-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  max-width: 600px;
+  line-height: 1.65;
+}
+
+.ref-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.ref-pill {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 3px 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: 20px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/* ── FORM ELEMENTS ── */
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section-title {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.form-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.field .hint {
+  font-size: 0.73rem;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  margin-top: -2px;
+}
+
+.field select,
+.field input[type="number"],
+.field input[type="text"],
+.field textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-mid);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238fa4bc' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
+
+.field select:focus,
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  background: rgba(0,201,167,0.05);
+}
+
+.field select option { background: #1a2f45; }
+
+.field textarea { resize: vertical; min-height: 80px; }
+
+.field-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.field-row .check-wrap {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.field-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.field-row .check-label { font-size: 0.85rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+.field-row .check-desc { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+/* Nested conditional blocks */
+.conditional {
+  margin-top: 14px;
+  padding: 18px;
+  background: rgba(0,0,0,0.15);
+  border: 1px dashed var(--border-mid);
+  border-radius: 6px;
+  display: none;
+}
+.conditional.show { display: block; }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  background: var(--accent);
+  color: #0d1b2a;
+  border: none;
+  padding: 13px 28px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.btn-primary:hover { background: #00dbb9; box-shadow: 0 0 20px rgba(0,201,167,0.3); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-mid);
+  padding: 12px 24px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+.btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── RESULTS & REPORTS ── */
+.result-block {
+  display: none;
+  margin-top: 32px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-mid);
+}
+
+.result-block.show { display: block; animation: fadeUp 0.3s ease; }
+
+.result-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-header.high { background: rgba(231,76,60,0.18); border-bottom: 1px solid rgba(231,76,60,0.3); }
+.result-header.medium { background: rgba(245,166,35,0.15); border-bottom: 1px solid rgba(245,166,35,0.25); }
+.result-header.low { background: rgba(39,174,96,0.12); border-bottom: 1px solid rgba(39,174,96,0.2); }
+.result-header.compliant { background: rgba(39,174,96,0.12); border-bottom: 1px solid rgba(39,174,96,0.2); }
+.result-header.gaps { background: rgba(231,76,60,0.18); border-bottom: 1px solid rgba(231,76,60,0.3); }
+.result-header.warnings { background: rgba(245,166,35,0.15); border-bottom: 1px solid rgba(245,166,35,0.25); }
+
+.result-impact-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.result-impact-value {
+  font-family: var(--mono);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.result-impact-value.high { color: var(--red); }
+.result-impact-value.medium { color: var(--amber); }
+.result-impact-value.low { color: var(--green); }
+.result-impact-value.compliant { color: var(--green); }
+.result-impact-value.gaps { color: var(--red); }
+.result-impact-value.warnings { color: var(--amber); }
+
+.result-body {
+  padding: 24px;
+  background: rgba(13,27,42,0.5);
+}
+
+.result-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+
+.result-row:last-child { margin-bottom: 0; }
+
+.result-key {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  width: 120px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.result-val {
+  font-size: 0.88rem;
+  color: var(--text);
+  flex: 1;
+  line-height: 1.55;
+}
+
+.result-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 18px 0;
+}
+
+.gap-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gap-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 5px;
+  background: rgba(0,0,0,0.2);
+  border-left: 3px solid var(--red);
+}
+
+.gap-item.warn { border-left-color: var(--amber); }
+.gap-item.info { border-left-color: var(--steel); }
+
+.gap-code {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--red);
+  white-space: nowrap;
+  padding-top: 2px;
+  min-width: 80px;
+}
+
+.gap-item.warn .gap-code { color: var(--amber); }
+.gap-item.info .gap-code { color: var(--text-dim); }
+
+.gap-text {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.next-steps-box {
+  margin-top: 18px;
+  padding: 16px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+}
+
+.next-steps-box .ns-title {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.next-steps-box ul {
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ── CIP-013 SUPPLY CHAIN ── */
+.risk-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.risk-cell {
+  padding: 10px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  text-align: center;
+}
+
+.risk-cell .rc-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+.risk-cell .rc-val { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
+/* ── CIP-014 PHYSICAL SECURITY ── */
+.threat-meter {
+  height: 8px;
+  background: var(--border-mid);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.threat-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* ── CHECKLIST MODULE ── */
+.checklist-group {
+  margin-bottom: 24px;
+}
+
+.checklist-group-title {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 4px;
+}
+
+.check-item:hover { background: rgba(255,255,255,0.03); }
+
+.check-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.check-item .ci-code {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  width: 70px;
+  flex-shrink: 0;
+}
+
+.check-item .ci-text { font-size: 0.84rem; color: var(--text-muted); line-height: 1.4; flex: 1; }
+.check-item.checked .ci-text { color: var(--text-dim); text-decoration: line-through; }
+
+.check-item .ci-severity {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  padding: 2px 7px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.sev-h { background: var(--red-dim); color: var(--red); }
+.sev-m { background: var(--amber-dim); color: var(--amber); }
+.sev-l { background: var(--green-dim); color: var(--green); }
+
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+/* ── DASHBOARD ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.stat-card.amber::before { background: var(--amber); }
+.stat-card.red::before { background: var(--red); }
+
+.stat-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.stat-val {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.cip-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cip-overview-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cip-overview-item:hover {
+  border-color: var(--border-mid);
+  background: rgba(26,47,69,0.9);
+}
+
+.cip-num {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 58px;
+}
+
+.cip-name { font-size: 0.82rem; color: var(--text-muted); flex: 1; line-height: 1.35; }
+.cip-arrow { color: var(--text-dim); font-size: 0.9rem; }
+
+.quick-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: white; color: black; }
+  body::before { display: none; }
+  .sidebar, .site-header nav, .btn-row, .print-btn { display: none !important; }
+  .main { padding: 20px; max-width: 100%; }
+  .result-block, .result-block.show { display: block !important; }
+  .module { display: block !important; }
+  .module-header { border-bottom: 2px solid black; }
+  :root {
+    --text: black;
+    --text-muted: #333;
+    --text-dim: #555;
+    --navy: white;
+  }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .cip-overview-grid { grid-template-columns: 1fr; }
+  .site-header { padding: 0 20px; }
+}
+
+/* Info tooltip */
+.info-tag {
+  display: inline-block;
+  background: rgba(0,201,167,0.1);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 1px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  margin-left: 8px;
+}
+
+.section-intro {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.02);
+  border-left: 2px solid var(--steel);
+  border-radius: 0 5px 5px 0;
+  margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="site-header">
+  <div class="logo-block">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z" stroke="#0d1b2a" stroke-width="2" fill="#0d1b2a"/>
+        <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="brand">NERC CIP</div>
+      <div class="product">Compliance Platform</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="status-badge"><div class="status-dot"></div>ACTIVE SESSION</div>
+    <div class="session-id" id="sessionId">AUD-</div>
+    <button class="print-btn" onclick="window.print()">⎙ EXPORT PDF</button>
+    <button class="print-btn" onclick="if(confirm('Clear all session data and start fresh?')){localStorage.removeItem('nerc_cip_session');location.reload()}" style="border-color:rgba(231,76,60,0.4);color:#e74c3c">✕ RESET</button>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar">
+    <div class="sidebar-section-label">Assessment Modules</div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Standards</div>
+
+    <div class="nav-item active" onclick="showModule('cip002')" id="nav-cip002">
+      <span class="nav-item-num">CIP-002</span>
+      <span class="nav-item-label">BES Cyber Asset Categorization</span>
+      <span class="nav-item-score score-na" id="score-cip002">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip003')" id="nav-cip003">
+      <span class="nav-item-num">CIP-003</span>
+      <span class="nav-item-label">Security Management Controls</span>
+      <span class="nav-item-score score-na" id="score-cip003">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip005')" id="nav-cip005">
+      <span class="nav-item-num">CIP-005</span>
+      <span class="nav-item-label">Electronic Security Perimeters</span>
+      <span class="nav-item-score score-na" id="score-cip005">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip006')" id="nav-cip006">
+      <span class="nav-item-num">CIP-006</span>
+      <span class="nav-item-label">Physical Security of BES</span>
+      <span class="nav-item-score score-na" id="score-cip006">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip007')" id="nav-cip007">
+      <span class="nav-item-num">CIP-007</span>
+      <span class="nav-item-label">Systems Security Management</span>
+      <span class="nav-item-score score-na" id="score-cip007">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip010')" id="nav-cip010">
+      <span class="nav-item-num">CIP-010</span>
+      <span class="nav-item-label">Configuration Change Management</span>
+      <span class="nav-item-score score-na" id="score-cip010">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip013')" id="nav-cip013">
+      <span class="nav-item-num">CIP-013</span>
+      <span class="nav-item-label">Supply Chain Risk Management</span>
+      <span class="nav-item-score score-na" id="score-cip013">—</span>
+    </div>
+
+    <div class="nav-item" onclick="showModule('cip014')" id="nav-cip014">
+      <span class="nav-item-num">CIP-014</span>
+      <span class="nav-item-label">Physical Security (Transmission)</span>
+      <span class="nav-item-score score-na" id="score-cip014">—</span>
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Evidence & Audit</div>
+
+    <div class="nav-item" onclick="showModule('checklist')">
+      <span class="nav-item-num">EVID</span>
+      <span class="nav-item-label">Audit Evidence Checklist</span>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-summary">
+      <div class="s-label">Overall Posture</div>
+      <div class="s-score" id="overall-score">0%</div>
+      <div class="s-desc" id="overall-desc">No assessments run yet</div>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════════
+         CIP-002: BES CYBER ASSET CATEGORIZATION
+    ═══════════════════════════════════════════ -->
+    <div id="cip002" class="module active">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-002-5.1a · Attachment 1 Bright Lines</div>
+        <div class="module-title">BES Cyber Asset Categorization Wizard</div>
+        <div class="module-desc">Determines High, Medium, or Low Impact rating for BES Cyber Systems based on the NERC CIP-002-5.1a Attachment 1 criteria. This rating drives all subsequent CIP control requirements.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-002-5.1a R1</span>
+          <span class="ref-pill">Attachment 1</span>
+          <span class="ref-pill">Criteria 1.x–4.x</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Entity Information</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Responsible Entity / Organization</label>
+            <input type="text" id="c2-entity" placeholder="e.g. Acme Utilities Corp">
+          </div>
+          <div class="field">
+            <label>Registered Function</label>
+            <select id="c2-regfunc">
+              <option value="">-- Select NERC Registered Function --</option>
+              <option value="GO">Generator Operator (GOP)</option>
+              <option value="TO">Transmission Operator (TOP)</option>
+              <option value="RC">Reliability Coordinator (RC)</option>
+              <option value="BA">Balancing Authority (BA)</option>
+              <option value="DP">Distribution Provider (DP)</option>
+              <option value="LSE">Load-Serving Entity (LSE)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Facility Functional Group</div>
+        <div class="section-intro">Select the primary function of the facility or BES Cyber System being assessed. Each functional group maps to specific "bright line" criteria in CIP-002-5.1a Attachment 1.</div>
+        <div class="field">
+          <label>Primary Functional Group</label>
+          <select id="c2-funcGroup" onchange="c2_toggleNested()">
+            <option value="">-- Select Functional Group --</option>
+            <option value="control">Control Center / Reliability Coordinator</option>
+            <option value="gen">Generation Facility</option>
+            <option value="trans">Transmission Substation / Facility</option>
+            <option value="blackstart">Blackstart or Cranking Resource</option>
+            <option value="special">Special Protection System (SPS/RAS)</option>
+          </select>
+        </div>
+
+        <!-- Nested: Control Center -->
+        <div id="c2-nest-control" class="conditional">
+          <div class="field">
+            <label>Does this Control Center perform Reliability Coordinator functions for the entire Interconnection?</label>
+            <select id="c2-rcFunction">
+              <option value="no">No</option>
+              <option value="yes">Yes — RC for entire Interconnection</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Does this Control Center perform Balancing Authority or Transmission Operator functions?</label>
+            <select id="c2-batoFunc">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nested: Generation -->
+        <div id="c2-nest-gen" class="conditional">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Total Aggregate Net Generating Capacity (MW)</label>
+              <span class="hint">Sum of all units at this facility</span>
+              <input type="number" id="c2-mwCapacity" placeholder="e.g. 1500">
+            </div>
+            <div class="field">
+              <label>Highest Connected Transmission Line Voltage (kV)</label>
+              <select id="c2-kvRating">
+                <option value="sub200">Below 200 kV</option>
+                <option value="200-500">200 kV – 499 kV</option>
+                <option value="500plus">500 kV or above</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label>Is this facility a Nuclear Generating Unit?</label>
+            <select id="c2-nuclear">
+              <option value="no">No</option>
+              <option value="yes">Yes — Nuclear Generating Unit</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nested: Transmission -->
+        <div id="c2-nest-trans" class="conditional">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Highest Transmission Voltage at Substation (kV)</label>
+              <select id="c2-transKV">
+                <option value="sub200">Below 200 kV</option>
+                <option value="200-499">200 kV – 499 kV</option>
+                <option value="500plus">500 kV or above</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Is this substation designated as a Critical Facility by NERC or RFC?</label>
+              <select id="c2-transCritical">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nested: Blackstart -->
+        <div id="c2-nest-blackstart" class="conditional">
+          <div class="field">
+            <label>Is this resource identified in the Transmission Operator's Restoration Plan?</label>
+            <select id="c2-bsRestoration">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nested: SPS -->
+        <div id="c2-nest-special" class="conditional">
+          <div class="field">
+            <label>Does this SPS/RAS protect a Facilities or Elements that are Critical to interconnection reliability?</label>
+            <select id="c2-spsCritical">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Additional Risk Factors</div>
+        <div class="field-row">
+          <div class="check-wrap"><input type="checkbox" id="c2-eacms"></div>
+          <div>
+            <div class="check-label">Electronic Access Control or Monitoring Systems (EACMS) present</div>
+            <div class="check-desc">Firewalls, authentication servers, or similar boundary protection systems</div>
+          </div>
+        </div>
+        <br>
+        <div class="field-row">
+          <div class="check-wrap"><input type="checkbox" id="c2-pacs"></div>
+          <div>
+            <div class="check-label">Physical Access Control Systems (PACS) associated with BES Cyber Systems</div>
+            <div class="check-desc">Card readers, badge systems, biometric systems controlling access to PSPs</div>
+          </div>
+        </div>
+        <br>
+        <div class="field-row">
+          <div class="check-wrap"><input type="checkbox" id="c2-pcas"></div>
+          <div>
+            <div class="check-label">Protected Cyber Assets (PCA) within the Electronic Security Perimeter</div>
+            <div class="check-desc">Systems in the ESP that are not themselves BES Cyber Systems</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP002()">Generate Impact Assessment Report</button>
+        <button class="btn-secondary" onclick="clearResult('res002')">Clear</button>
+      </div>
+
+      <div id="res002" class="result-block">
+        <div class="result-header" id="res002-header">
+          <div>
+            <div class="result-impact-label">CIP-002 Impact Rating</div>
+            <div class="result-impact-value" id="res002-rating">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="result-impact-label">Criterion Reference</div>
+            <div style="font-family:var(--mono);font-size:0.82rem;color:var(--text-muted)" id="res002-criterion">—</div>
+          </div>
+        </div>
+        <div class="result-body" id="res002-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-003: SECURITY MANAGEMENT
+    ═══════════════════════════════ -->
+    <div id="cip003" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-003-8 · Security Management Controls</div>
+        <div class="module-title">Cyber Security Policy Assessment</div>
+        <div class="module-desc">Evaluates whether the organization has required cyber security policies, leadership accountability, and exception management processes in place per CIP-003-8 R1–R6.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-003-8 R1–R6</span>
+          <span class="ref-pill">CIP-003-8 Attachment 1</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Policy Documentation</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Are documented cyber security policies in place covering all applicable CIP standards?</label>
+            <select id="c3-policies">
+              <option value="full">Yes — Fully documented, approved, and reviewed annually</option>
+              <option value="partial">Partial — Some policies missing or not reviewed within 15 months</option>
+              <option value="none">No — Policies not documented</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Senior Manager Designation</label>
+            <select id="c3-seniorMgr">
+              <option value="yes">Yes — Senior Manager identified and has delegated authority documented</option>
+              <option value="nodoc">Identified but no documented delegation</option>
+              <option value="no">No Senior Manager designated</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Exception Process</label>
+            <select id="c3-exceptions">
+              <option value="yes">Formal documented exception/deviation process exists</option>
+              <option value="informal">Informal process — not documented</option>
+              <option value="none">No exception process</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Low Impact BES Cyber Systems — Transient Cyber Assets Policy (Attachment 1)</label>
+            <select id="c3-lowImpact">
+              <option value="yes">Policy in place covering TCAs and Removable Media for Low Impact</option>
+              <option value="partial">Partially addressed</option>
+              <option value="none">Not addressed</option>
+              <option value="na">Not Applicable — No Low Impact BES Cyber Systems</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Training & Awareness</div>
+        <div class="field">
+          <label>Cyber Security Awareness Training Frequency</label>
+          <select id="c3-training">
+            <option value="quarterly">At least once per calendar quarter</option>
+            <option value="annual">Annual only</option>
+            <option value="none">No formal training program</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP003()">Assess Security Management</button>
+        <button class="btn-secondary" onclick="clearResult('res003')">Clear</button>
+      </div>
+      <div id="res003" class="result-block">
+        <div class="result-header" id="res003-header">
+          <div><div class="result-impact-label">CIP-003 Compliance Status</div>
+          <div class="result-impact-value" id="res003-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res003-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-005: ELECTRONIC SECURITY PERIMETERS
+    ═══════════════════════════════ -->
+    <div id="cip005" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-005-7 · Electronic Security Perimeters</div>
+        <div class="module-title">ESP & Remote Access Control Audit</div>
+        <div class="module-desc">Evaluates Electronic Security Perimeters (ESPs), External Routable Connectivity (ERC), and all forms of Interactive Remote Access (IRA) compliance per CIP-005-7 R1 and R2.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-005-7 R1</span>
+          <span class="ref-pill">CIP-005-7 R2</span>
+          <span class="ref-pill">NERC CIPS Reliability Guideline</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">ESP Architecture — R1</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Are all BES Cyber Systems within a defined Electronic Security Perimeter (ESP)?</label>
+            <select id="c5-esp">
+              <option value="yes">Yes — All applicable BCS within documented ESPs</option>
+              <option value="partial">Partial — Some BCS not within an ESP</option>
+              <option value="no">No — ESP not defined</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>External Routable Connectivity (ERC) — Is any BCS accessible via routable protocol from outside the ESP?</label>
+            <select id="c5-erc">
+              <option value="no">No ERC — Air-gapped or no external routable access</option>
+              <option value="controlled">Yes — ERC exists with documented and controlled access points</option>
+              <option value="uncontrolled">Yes — ERC exists but access points not fully documented/controlled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Are all communication links between ESPs using encrypted protocols?</label>
+            <select id="c5-encrypt">
+              <option value="yes">Yes — All inter-ESP communication encrypted</option>
+              <option value="partial">Partial</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Are inbound and outbound access permissions (ACLs/Firewall rules) documented and reviewed?</label>
+            <select id="c5-acls">
+              <option value="yes">Yes — Documented, approved, reviewed on change</option>
+              <option value="partial">Documented but not reviewed on change</option>
+              <option value="no">Not documented</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Interactive Remote Access — R2</div>
+        <div class="field">
+          <label>Is Interactive Remote Access (IRA) utilized to BES Cyber Systems?</label>
+          <select id="c5-ira" onchange="c5_toggleIRA()">
+            <option value="no">No — No IRA to BCS</option>
+            <option value="yes">Yes — IRA is used</option>
+          </select>
+        </div>
+
+        <div id="c5-nest-ira" class="conditional">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Authentication Method for IRA</label>
+              <select id="c5-authMethod">
+                <option value="mfa">Multi-Factor Authentication (MFA) — Compliant</option>
+                <option value="single">Single Factor (Password Only) — NON-COMPLIANT</option>
+                <option value="cert">Certificate-based + PIN / Soft Token MFA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Intermediate System (Jump Host / Bastion)</label>
+              <select id="c5-jumpHost">
+                <option value="yes">Yes — All IRA transits an Intermediate System</option>
+                <option value="partial">Partial — Some sessions bypass Intermediate System</option>
+                <option value="no">No — Direct access without Intermediate System</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Are all IRA sessions logged (user, time, actions)?</label>
+              <select id="c5-iraLogging">
+                <option value="yes">Yes — Full session logging and retention ≥90 days</option>
+                <option value="partial">Partial logging only</option>
+                <option value="no">No logging</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Are remote access sessions subject to inactivity timeout?</label>
+              <select id="c5-timeout">
+                <option value="yes">Yes — Automatic session timeout configured</option>
+                <option value="no">No — Sessions do not time out automatically</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP005()">Run ESP & Remote Access Audit</button>
+        <button class="btn-secondary" onclick="clearResult('res005')">Clear</button>
+      </div>
+      <div id="res005" class="result-block">
+        <div class="result-header" id="res005-header">
+          <div><div class="result-impact-label">CIP-005 Compliance Status</div>
+          <div class="result-impact-value" id="res005-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res005-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-006: PHYSICAL SECURITY
+    ═══════════════════════════════ -->
+    <div id="cip006" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-006-6 · Physical Security of BES Cyber Systems</div>
+        <div class="module-title">Physical Security Program Assessment</div>
+        <div class="module-desc">Assesses the Physical Security Plan, Physical Security Perimeters (PSPs), access logging, and visitor controls required under CIP-006-6 R1–R3.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-006-6 R1–R3</span>
+          <span class="ref-pill">Physical Security Plan</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Physical Security Perimeters — R1</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Physical Security Perimeter (PSP) documented and implemented?</label>
+            <select id="c6-psp">
+              <option value="yes">Yes — PSPs defined, documented with six-wall boundaries</option>
+              <option value="partial">Partial — PSP defined but not six-wall compliant</option>
+              <option value="no">No — PSP not formally defined</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Physical access controls at all PSP entry points</label>
+            <select id="c6-accessCtrl">
+              <option value="card">Electronic card/badge access control system</option>
+              <option value="biometric">Biometric system (fingerprint, retinal)</option>
+              <option value="key">Mechanical key only — No electronic logging</option>
+              <option value="none">No access controls</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Physical access log retention period</label>
+            <select id="c6-logRetention">
+              <option value="90plus">90 days or more</option>
+              <option value="less90">Less than 90 days</option>
+              <option value="none">Logs not maintained</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Are all physical access points monitored (CCTV / alarmed)?</label>
+            <select id="c6-cctv">
+              <option value="yes">Yes — All entry points under 24/7 surveillance or alarm</option>
+              <option value="partial">Partial coverage</option>
+              <option value="no">No surveillance</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Visitor & Maintenance Controls — R2/R3</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Visitor escort and logging procedures</label>
+            <select id="c6-visitors">
+              <option value="yes">Formal escort + log (name, purpose, entry/exit time)</option>
+              <option value="log-only">Logged but no escort requirement</option>
+              <option value="none">No formal visitor control</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Maintenance and test port access controls</label>
+            <select id="c6-ports">
+              <option value="yes">Ports disabled or protected when not in use</option>
+              <option value="no">Ports accessible without controls</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP006()">Assess Physical Security Program</button>
+        <button class="btn-secondary" onclick="clearResult('res006')">Clear</button>
+      </div>
+      <div id="res006" class="result-block">
+        <div class="result-header" id="res006-header">
+          <div><div class="result-impact-label">CIP-006 Compliance Status</div>
+          <div class="result-impact-value" id="res006-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res006-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-007: SYSTEMS SECURITY MGMT
+    ═══════════════════════════════ -->
+    <div id="cip007" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-007-6 · Systems Security Management</div>
+        <div class="module-title">Technical Systems Security Audit</div>
+        <div class="module-desc">Assesses ports and services management, patch management, malicious code prevention, security event monitoring, and system access controls per CIP-007-6 R1–R5.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-007-6 R1–R5</span>
+          <span class="ref-pill">35-Day Patch Cycle</span>
+          <span class="ref-pill">Security Event Monitoring</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R1 — Ports & Services</div>
+        <div class="field">
+          <label>Are logical network accessible ports (TCP/UDP) enabled only as needed for system operation?</label>
+          <select id="c7-ports">
+            <option value="reviewed">Yes — All ports reviewed, unnecessary ports disabled, documented</option>
+            <option value="partial">Partial — Some unnecessary ports may be enabled</option>
+            <option value="no">No — Port review not performed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R2 — Patch Management</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Patch monitoring source tracking frequency</label>
+            <select id="c7-patchMonitor">
+              <option value="35days">Every 35 calendar days — Compliant</option>
+              <option value="90days">Every 90 days</option>
+              <option value="adhoc">Ad-hoc / No schedule</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Patch application / mitigation timeframe</label>
+            <select id="c7-patchApply">
+              <option value="35days">Within 35 days of release or formal mitigation plan</option>
+              <option value="delayed">Patches frequently delayed without formal mitigation</option>
+              <option value="none">No patch management process</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R3 — Malicious Code Prevention</div>
+        <div class="field">
+          <label>Malicious code prevention tools (AV/EDR) deployment</label>
+          <select id="c7-malware">
+            <option value="deployed">Deployed on all applicable systems with signature updates</option>
+            <option value="partial">Deployed but not on all systems or signatures outdated</option>
+            <option value="mitigated">Technology not capable — compensating controls in place</option>
+            <option value="none">No malicious code prevention</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R4 — Security Event Monitoring</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Security event logging — applicable event types captured?</label>
+            <select id="c7-logging">
+              <option value="yes">Yes — All R4 event types logged and retained ≥90 days</option>
+              <option value="partial">Partial — Some event types missing</option>
+              <option value="no">Logging not implemented</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Alerts for Cyber Security Incidents reviewed within 15 minutes?</label>
+            <select id="c7-alertReview">
+              <option value="yes">Yes — Automated alerting with ≤15-min review process</option>
+              <option value="manual">Manual review — Timeframe not guaranteed</option>
+              <option value="no">No alerting process</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R5 — System Access Controls</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Generic/shared accounts on BES Cyber Systems</label>
+            <select id="c7-accounts">
+              <option value="none">None — All accounts are individual and authorized</option>
+              <option value="limited">Limited shared accounts with documented controls</option>
+              <option value="many">Widespread shared/generic accounts</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Password complexity and change requirements</label>
+            <select id="c7-passwords">
+              <option value="yes">Yes — Complexity enforced, change on known compromise</option>
+              <option value="partial">Partially enforced</option>
+              <option value="no">No password policy</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP007()">Run Systems Security Audit</button>
+        <button class="btn-secondary" onclick="clearResult('res007')">Clear</button>
+      </div>
+      <div id="res007" class="result-block">
+        <div class="result-header" id="res007-header">
+          <div><div class="result-impact-label">CIP-007 Compliance Status</div>
+          <div class="result-impact-value" id="res007-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res007-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-010: CONFIGURATION MANAGEMENT
+    ═══════════════════════════════ -->
+    <div id="cip010" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-010-4 · Configuration Change Management & Vulnerability Assessments</div>
+        <div class="module-title">Configuration & Vulnerability Management Review</div>
+        <div class="module-desc">Assesses baseline configuration management, change authorization, vulnerability assessments, and transient cyber asset controls per CIP-010-4 R1–R4.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-010-4 R1–R4</span>
+          <span class="ref-pill">35-Day Monitoring</span>
+          <span class="ref-pill">Annual Vuln Assessment</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R1 — Baseline Configuration</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Documented baseline configuration components (OS, firmware, software, ports, security patches)</label>
+            <select id="c10-baseline">
+              <option value="full">Full baseline documented for all applicable BCS</option>
+              <option value="partial">Partially documented</option>
+              <option value="none">Not documented</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Change authorization process — changes authorized before implementation?</label>
+            <select id="c10-changeAuth">
+              <option value="yes">Yes — All changes require documented authorization</option>
+              <option value="partial">Partial — Emergency changes sometimes unauth'd</option>
+              <option value="no">No formal change authorization</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Baseline monitoring frequency (deviation detection)</label>
+            <select id="c10-monitorFreq">
+              <option value="35days">Automated — Every 35 calendar days or less</option>
+              <option value="manual">Manual — No automated detection</option>
+              <option value="none">No baseline monitoring</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R3 — Vulnerability Assessments</div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label>Vulnerability Assessment frequency (High/Medium Impact BCS)</label>
+            <select id="c10-vulnFreq">
+              <option value="annual">At least once every 15 calendar months</option>
+              <option value="biennial">Every 2+ years</option>
+              <option value="none">Not performed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Active vulnerability scanning method</label>
+            <select id="c10-vulnMethod">
+              <option value="active">Active discovery scan using approved tool</option>
+              <option value="passive">Passive monitoring only</option>
+              <option value="manual">Manual review / paper-based only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R4 — Transient Cyber Assets & Removable Media</div>
+        <div class="field">
+          <label>Transient Cyber Assets (TCAs) and Removable Media — malware scan before connecting to BCS?</label>
+          <select id="c10-tca">
+            <option value="yes">Yes — All TCAs/RM scanned and authorized before use</option>
+            <option value="partial">Partial — Process exists but not consistently applied</option>
+            <option value="no">No — TCAs/RM connected without scanning</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP010()">Assess Configuration Management</button>
+        <button class="btn-secondary" onclick="clearResult('res010')">Clear</button>
+      </div>
+      <div id="res010" class="result-block">
+        <div class="result-header" id="res010-header">
+          <div><div class="result-impact-label">CIP-010 Compliance Status</div>
+          <div class="result-impact-value" id="res010-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res010-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-013: SUPPLY CHAIN
+    ═══════════════════════════════ -->
+    <div id="cip013" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-013-2 · Supply Chain Risk Management</div>
+        <div class="module-title">SCRM Program Assessment</div>
+        <div class="module-desc">Evaluates the Supply Chain Risk Management plan, vendor risk controls, and software/hardware integrity verification processes required under CIP-013-2 R1–R3.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-013-2 R1–R3</span>
+          <span class="ref-pill">SCRM Plan</span>
+          <span class="ref-pill">15-Month Review</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R1 — SCRM Plan</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Documented Supply Chain Risk Management (SCRM) Plan approved by Senior Manager?</label>
+            <select id="c13-plan">
+              <option value="yes">Yes — Documented and Senior Manager approved</option>
+              <option value="draft">Draft exists — Not yet approved</option>
+              <option value="no">No SCRM plan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>SCRM Plan review frequency</label>
+            <select id="c13-planReview">
+              <option value="15mo">At least every 15 calendar months</option>
+              <option value="annual">Annual (may miss 15-month requirement)</option>
+              <option value="adhoc">Ad-hoc / No schedule</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R1.2 — Vendor Risk Identification</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Vendor notification process for discovered vulnerabilities</label>
+            <select id="c13-vulnNotify">
+              <option value="yes">Yes — Formal process to receive vendor security notices</option>
+              <option value="informal">Informal — No documented process</option>
+              <option value="no">No process</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Vendor coordination for incident response</label>
+            <select id="c13-irCoord">
+              <option value="yes">Documented IR coordination process with vendors</option>
+              <option value="no">No formal vendor IR coordination</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Software integrity and authenticity verification</label>
+            <select id="c13-swIntegrity">
+              <option value="yes">Hash/signature verification performed on all vendor software</option>
+              <option value="partial">Partial verification</option>
+              <option value="no">No integrity verification</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Remote access controls for vendors (CIP-005 alignment)</label>
+            <select id="c13-vendorRA">
+              <option value="yes">Vendor remote access subject to same controls as IRA (MFA, IS, logging)</option>
+              <option value="partial">Partial controls</option>
+              <option value="no">Vendor remote access not controlled</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP013()">Assess SCRM Program</button>
+        <button class="btn-secondary" onclick="clearResult('res013')">Clear</button>
+      </div>
+      <div id="res013" class="result-block">
+        <div class="result-header" id="res013-header">
+          <div><div class="result-impact-label">CIP-013 Compliance Status</div>
+          <div class="result-impact-value" id="res013-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res013-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         CIP-014: PHYSICAL SECURITY TRANSMISSION
+    ═══════════════════════════════ -->
+    <div id="cip014" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">CIP-014-3 · Physical Security (Transmission)</div>
+        <div class="module-title">Transmission Physical Security Assessment</div>
+        <div class="module-desc">Evaluates risk assessments, third-party verification, and physical security plan requirements for transmission substations and control centers under CIP-014-3 R1–R6.</div>
+        <div class="ref-pills">
+          <span class="ref-pill">CIP-014-3 R1–R6</span>
+          <span class="ref-pill">5-Year Risk Assessment</span>
+          <span class="ref-pill">Third-Party Verification</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R1/R2 — Risk Assessment</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Is this a Transmission Owner with Transmission stations or substations?</label>
+            <select id="c14-isTO">
+              <option value="yes">Yes — Transmission Owner subject to CIP-014</option>
+              <option value="no">No — Not a Transmission Owner / Not applicable</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Transmission Risk Assessment (R1) — last performed</label>
+            <select id="c14-riskAssess">
+              <option value="current">Within past 5 calendar years</option>
+              <option value="expired">More than 5 years ago</option>
+              <option value="none">Not performed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Third-Party Verification of Risk Assessment (R2)</label>
+            <select id="c14-thirdParty">
+              <option value="yes">Yes — Risk assessment verified by unaffiliated third party</option>
+              <option value="no">No third-party verification performed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">R5/R6 — Physical Security Plan</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Physical Security Plan for identified facilities</label>
+            <select id="c14-secPlan">
+              <option value="yes">Documented plan for each identified Transmission facility</option>
+              <option value="partial">Plan exists but not for all identified facilities</option>
+              <option value="none">No physical security plan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Law enforcement coordination</label>
+            <select id="c14-lawEnf">
+              <option value="yes">Coordination with appropriate law enforcement documented</option>
+              <option value="no">Not coordinated</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Threats and tactical security considerations addressed?</label>
+            <select id="c14-tactical">
+              <option value="yes">Yes — Physical attack scenarios considered in plan</option>
+              <option value="partial">Partially addressed</option>
+              <option value="no">Not addressed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeCIP014()">Assess Physical Security (Transmission)</button>
+        <button class="btn-secondary" onclick="clearResult('res014')">Clear</button>
+      </div>
+      <div id="res014" class="result-block">
+        <div class="result-header" id="res014-header">
+          <div><div class="result-impact-label">CIP-014 Compliance Status</div>
+          <div class="result-impact-value" id="res014-rating">—</div></div>
+        </div>
+        <div class="result-body" id="res014-body"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         EVIDENCE CHECKLIST
+    ═══════════════════════════════ -->
+    <div id="checklist" class="module">
+      <div class="module-header">
+        <div class="module-eyebrow">Audit Evidence & Documentation Tracker</div>
+        <div class="module-title">NERC CIP Audit Evidence Checklist</div>
+        <div class="module-desc">Track evidence artifacts required for a NERC CIP Regional Entity audit. Mark items as gathered to track readiness. Evidence retention must comply with applicable record retention standards (generally 3 years).</div>
+      </div>
+
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="evidence-bar" style="width:0%"></div></div>
+      <div class="progress-label"><span>Evidence Readiness</span><span id="evidence-pct">0 of 0 items gathered</span></div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-002 — Asset Categorization</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">002-R1</span><span class="ci-text">BES Cyber System inventory with documented impact ratings (High/Medium/Low)</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">002-R1</span><span class="ci-text">Attachment 1 "bright line" criteria analysis worksheet signed by Senior Manager</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">002-R2</span><span class="ci-text">Annual review documentation with approval signature and date</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-003 — Security Management</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">003-R1</span><span class="ci-text">Cyber security policy document(s) covering all applicable CIP standards</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">003-R2</span><span class="ci-text">Senior Manager designation letter with name, title, effective date</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">003-R4</span><span class="ci-text">Cyber security awareness records (quarterly, by method)</span><span class="ci-severity sev-m">MED</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">003-R5</span><span class="ci-text">Electronic access revocation records within 24 hours of termination</span><span class="ci-severity sev-h">HIGH</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-005 — Electronic Security Perimeters</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">005-R1</span><span class="ci-text">ESP network diagram(s) showing all access points and BCS within the perimeter</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">005-R1</span><span class="ci-text">Firewall/ACL ruleset documentation with business justification per rule</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">005-R2</span><span class="ci-text">IRA policy documenting MFA and Intermediate System requirements</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">005-R2</span><span class="ci-text">IRA session logs (90-day retention minimum)</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-006 — Physical Security</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">006-R1</span><span class="ci-text">Physical Security Plan with PSP boundaries documented (floor plans/diagrams)</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">006-R1</span><span class="ci-text">Physical access logs — 90-day retention (badge entry/exit records)</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">006-R2</span><span class="ci-text">Visitor log with escort records, purpose, entry/exit timestamps</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-007 — Systems Security Management</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">007-R1</span><span class="ci-text">Ports and services review documentation — enabled ports with justification</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">007-R2</span><span class="ci-text">Patch management records — 35-day source review log, applied patches or mitigation plans</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">007-R3</span><span class="ci-text">Malicious code prevention tool configuration and signature update records</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">007-R4</span><span class="ci-text">Security event logs — 90-day retention with all R4.1 event types captured</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">007-R5</span><span class="ci-text">User access list with authorization basis and last review date</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-010 — Configuration Management</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">010-R1</span><span class="ci-text">Baseline configuration documentation (OS, firmware, installed software, security patches, ports)</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">010-R1</span><span class="ci-text">Change request records with authorization, implementation, and baseline update documentation</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">010-R3</span><span class="ci-text">Vulnerability assessment report(s) — within past 15 calendar months</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">010-R4</span><span class="ci-text">Transient Cyber Asset and Removable Media authorization and scan records</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-013 — Supply Chain Risk Management</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">013-R1</span><span class="ci-text">Supply Chain Risk Management Plan — documented and Senior Manager approved</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">013-R1</span><span class="ci-text">Vendor risk identification process documentation (vulnerability notifications, IR coordination)</span><span class="ci-severity sev-m">MED</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">013-R2</span><span class="ci-text">Procurement process records showing SCRM controls applied to vendor contracts</span><span class="ci-severity sev-m">MED</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">013-R3</span><span class="ci-text">SCRM Plan review records — within 15 calendar months of last review</span><span class="ci-severity sev-l">LOW</span></div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">CIP-014 — Physical Security (Transmission)</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">014-R1</span><span class="ci-text">Transmission risk assessment with methodology documentation</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">014-R2</span><span class="ci-text">Third-party risk assessment verification report from unaffiliated entity</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">014-R5</span><span class="ci-text">Physical security plan(s) for each identified Transmission facility</span><span class="ci-severity sev-h">HIGH</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-code">014-R6</span><span class="ci-text">Physical security plan third-party review documentation</span><span class="ci-severity sev-m">MED</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── STORAGE KEY ────────────────────────────────────
+const STORE = 'nerc_cip_session';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+}
+function saveState(patch) {
+  const s = loadState();
+  localStorage.setItem(STORE, JSON.stringify({ ...s, ...patch }));
+}
+
+// ── SESSION ID (persist across refreshes) ──────────
+const state0 = loadState();
+const sessionId = state0.sessionId || ('AUD-' + Date.now().toString(36).toUpperCase().slice(-6));
+saveState({ sessionId });
+document.getElementById('sessionId').textContent = sessionId;
+
+// ── SCORES ──────────────────────────────────────────
+const scores = {};
+const gapCounts = {};
+
+function setScore(module, status) {
+  scores[module] = status;
+  const el = document.getElementById('score-' + module);
+  if (!el) return;
+  el.className = 'nav-item-score';
+  if (status === 'pass') { el.classList.add('score-pass'); el.textContent = '✓ OK'; }
+  else if (status === 'warn') { el.classList.add('score-warn'); el.textContent = '⚠ GAPS'; }
+  else if (status === 'fail') { el.classList.add('score-fail'); el.textContent = '✕ FAIL'; }
+  updateOverall();
+}
+
+function updateOverall() {
+  const all = Object.values(scores);
+  const pct = all.length === 0 ? 0 : Math.round((all.filter(s => s === 'pass').length / all.length) * 100);
+  document.getElementById('overall-score').textContent = pct + '%';
+  const desc = all.length === 0 ? 'No assessments run yet'
+    : `${all.filter(s=>s==='pass').length}/${all.length} modules compliant`;
+  document.getElementById('overall-desc').textContent = desc;
+}
+
+// ── NAVIGATION ──────────────────────────────────────
+function showModule(id) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  document.querySelector(`[onclick="showModule('${id}')"]`)?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  saveState({ activeModule: id });
+}
+
+// ── FORM PERSISTENCE ─────────────────────────────────
+// Collect all select + input + textarea + checkbox values from the page
+function snapshotForms() {
+  const data = {};
+  document.querySelectorAll('select[id], input[id], textarea[id]').forEach(el => {
+    data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  // Checklist state: store array of checked indices
+  const checks = [];
+  document.querySelectorAll('#checklist .check-item').forEach((item, i) => {
+    if (item.classList.contains('checked')) checks.push(i);
+  });
+  data['__checklist__'] = checks;
+  saveState({ forms: data });
+}
+
+function restoreForms() {
+  const s = loadState();
+  const data = s.forms || {};
+  Object.entries(data).forEach(([id, val]) => {
+    if (id === '__checklist__') return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = val;
+    else el.value = val;
+  });
+  // Trigger conditional UI visibility for dropdowns that control nested sections
+  c2_toggleNested();
+  c5_toggleIRA();
+  // Restore checklist
+  const checks = data['__checklist__'] || [];
+  document.querySelectorAll('#checklist .check-item').forEach((item, i) => {
+    if (checks.includes(i)) {
+      item.classList.add('checked');
+      item.querySelector('input[type="checkbox"]').checked = true;
+    }
+  });
+  updateProgress();
+}
+
+// Auto-save forms on any change
+document.addEventListener('change', snapshotForms);
+document.addEventListener('input', snapshotForms);
+
+// ── RESULT PERSISTENCE ───────────────────────────────
+// Store rendered results so they survive refresh
+function saveResult(resId, status, ratingText, bodyHTML, criterion) {
+  const s = loadState();
+  const results = s.results || {};
+  results[resId] = { status, ratingText, bodyHTML, criterion };
+  saveState({ results });
+}
+
+function restoreResults() {
+  const s = loadState();
+  const results = s.results || {};
+  Object.entries(results).forEach(([resId, r]) => {
+    const block = document.getElementById(resId);
+    const header = document.getElementById(resId + '-header');
+    const ratingEl = document.getElementById(resId + '-rating');
+    const body = document.getElementById(resId + '-body');
+    const critEl = document.getElementById(resId + '-criterion');
+    if (!block) return;
+    block.classList.add('show');
+    header.className = 'result-header ' + r.status;
+    ratingEl.className = 'result-impact-value ' + r.status;
+    ratingEl.textContent = r.ratingText;
+    body.innerHTML = r.bodyHTML;
+    if (critEl && r.criterion) critEl.textContent = r.criterion;
+    // Restore sidebar score badge from ratingText
+    const moduleKey = resId.replace('res', 'cip');
+    const scoreKey = resId === 'res002' ? 'cip002'
+      : resId === 'res003' ? 'cip003'
+      : resId === 'res005' ? 'cip005'
+      : resId === 'res006' ? 'cip006'
+      : resId === 'res007' ? 'cip007'
+      : resId === 'res010' ? 'cip010'
+      : resId === 'res013' ? 'cip013'
+      : resId === 'res014' ? 'cip014' : null;
+    if (scoreKey) {
+      const badgeStatus = (r.status === 'compliant' || r.status === 'low') ? 'pass'
+        : r.status === 'warnings' ? 'warn' : 'fail';
+      setScore(scoreKey, badgeStatus);
+    }
+  });
+}
+
+// ── HELPERS ──────────────────────────────────────────
+function clearResult(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('show');
+  const s = loadState();
+  const results = s.results || {};
+  delete results[id];
+  saveState({ results });
+}
+
+function renderResult(resId, status, ratingText, bodyHTML, criterion) {
+  const block = document.getElementById(resId);
+  const header = document.getElementById(resId + '-header');
+  const ratingEl = document.getElementById(resId + '-rating');
+  const body = document.getElementById(resId + '-body');
+  if (!block) return;
+  block.classList.add('show');
+  header.className = 'result-header ' + status;
+  ratingEl.className = 'result-impact-value ' + status;
+  ratingEl.textContent = ratingText;
+  body.innerHTML = bodyHTML;
+  block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  saveResult(resId, status, ratingText, bodyHTML, criterion || '');
+}
+
+function rowHTML(key, val) {
+  return `<div class="result-row"><div class="result-key">${key}</div><div class="result-val">${val}</div></div>`;
+}
+
+function gapHTML(items) {
+  if (!items.length) return '';
+  return '<ul class="gap-list">' + items.map(g =>
+    `<li class="gap-item ${g.type||''}"><span class="gap-code">${g.code}</span><span class="gap-text">${g.text}</span></li>`
+  ).join('') + '</ul>';
+}
+
+function nextStepsHTML(steps) {
+  return `<div class="next-steps-box"><div class="ns-title">Recommended Next Steps</div><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;
+}
+
+// ── CIP-002 LOGIC ─────────────────────────────────────
+function c2_toggleNested() {
+  const g = document.getElementById('c2-funcGroup').value;
+  ['control','gen','trans','blackstart','special'].forEach(t => {
+    document.getElementById('c2-nest-' + t)?.classList.toggle('show', g === t);
+  });
+}
+
+function analyzeCIP002() {
+  const group = document.getElementById('c2-funcGroup').value;
+  const mw = parseInt(document.getElementById('c2-mwCapacity')?.value) || 0;
+  const kv = document.getElementById('c2-kvRating')?.value || '';
+  const rc = document.getElementById('c2-rcFunction')?.value === 'yes';
+  const bato = document.getElementById('c2-batoFunc')?.value === 'yes';
+  const nuclear = document.getElementById('c2-nuclear')?.value === 'yes';
+  const transKV = document.getElementById('c2-transKV')?.value || '';
+  const transCrit = document.getElementById('c2-transCritical')?.value === 'yes';
+  const bsRest = document.getElementById('c2-bsRestoration')?.value === 'yes';
+  const spsCrit = document.getElementById('c2-spsCritical')?.value === 'yes';
+  const eacms = document.getElementById('c2-eacms').checked;
+  const pacs = document.getElementById('c2-pacs').checked;
+  const entity = document.getElementById('c2-entity').value || 'Not specified';
+  const regfunc = document.getElementById('c2-regfunc').value || 'Not specified';
+
+  if (!group) { alert('Please select a Primary Functional Group.'); return; }
+
+  let rating = 'Low', criterion = 'Criterion 4.1', reason = 'Asset does not meet High or Medium impact thresholds. Low Impact controls apply (CIP-003-8 Attachment 1).';
+
+  if (group === 'control') {
+    if (rc) { rating = 'High'; criterion = 'Criterion 1.1'; reason = 'Control Center performing Reliability Coordinator functions for the entire Interconnection.'; }
+    else if (bato) { rating = 'High'; criterion = 'Criterion 1.2'; reason = 'Control Center performing Balancing Authority or Transmission Operator functions that, if unavailable, could affect reliability.'; }
+    else { rating = 'Medium'; criterion = 'Criterion 1.5'; reason = 'Control Center associated with BES operations but below High Impact thresholds.'; }
+  } else if (group === 'gen') {
+    if (nuclear) { rating = 'High'; criterion = 'Criterion 2.1'; reason = 'Nuclear Generating Unit — automatically classified as High Impact.'; }
+    else if (mw >= 3000 || kv === '500plus') { rating = 'High'; criterion = 'Criterion 2.2'; reason = `Generation capacity ≥3000MW (reported: ${mw}MW) or connection at 500kV or above.`; }
+    else if (mw >= 1500) { rating = 'Medium'; criterion = 'Criterion 2.6'; reason = `Aggregate net capacity of ${mw}MW meets Medium Impact threshold (≥1500MW).`; }
+    else if (mw >= 75) { rating = 'Low'; criterion = 'Criterion 4.1'; reason = `Capacity of ${mw}MW is below Medium Impact thresholds. Low Impact controls apply.`; }
+    else { rating = 'Low'; criterion = 'Criterion 4.2'; reason = `Capacity of ${mw}MW does not meet any categorization threshold.`; }
+  } else if (group === 'trans') {
+    if (transKV === '500plus' || transCrit) { rating = 'High'; criterion = 'Criterion 3.1'; reason = '500kV or above transmission facility or identified as Critical by NERC/RFC.'; }
+    else if (transKV === '200-499') { rating = 'Medium'; criterion = 'Criterion 3.3'; reason = '200–499kV Transmission facility within a defined area.'; }
+    else { rating = 'Low'; criterion = 'Criterion 4.1'; reason = 'Transmission facility below 200kV — Low Impact controls apply.'; }
+  } else if (group === 'blackstart') {
+    if (bsRest) { rating = 'Medium'; criterion = 'Criterion 2.5'; reason = 'Blackstart resource identified in Transmission Operator Restoration Plan.'; }
+    else { rating = 'Low'; criterion = 'Criterion 4.1'; reason = 'Resource not in TO Restoration Plan — Low Impact.'; }
+  } else if (group === 'special') {
+    if (spsCrit) { rating = 'High'; criterion = 'Criterion 3.4'; reason = 'Special Protection System protecting Critical Facilities — High Impact.'; }
+    else { rating = 'Medium'; criterion = 'Criterion 3.5'; reason = 'SPS/RAS associated with reliable operation — Medium Impact.'; }
+  }
+
+  const additionalAssets = [];
+  if (eacms) additionalAssets.push('EACMS identified — subject to CIP controls applicable to their associated BCS impact level');
+  if (pacs) additionalAssets.push('PACS identified — must be protected per applicable CIP requirements');
+
+  const reqStandards = { 'High': 'CIP-003, 004, 005, 006, 007, 008, 009, 010, 011, 013', 'Medium': 'CIP-003, 004, 005, 006, 007, 008, 009, 010, 011, 013', 'Low': 'CIP-003-8 Attachment 1 (TCA/RM controls, physical controls, electronic controls at Low Impact scale)' };
+
+  let body = rowHTML('Entity', entity) + rowHTML('NERC Function', regfunc) +
+    rowHTML('Functional Group', document.getElementById('c2-funcGroup').selectedOptions[0]?.text || group) +
+    '<div class="result-divider"></div>' +
+    rowHTML('Criterion', criterion) + rowHTML('Basis', reason) +
+    '<div class="result-divider"></div>' +
+    rowHTML('Applicable Standards', reqStandards[rating]);
+
+  if (additionalAssets.length) body += rowHTML('Additional Assets', additionalAssets.join('<br>'));
+
+  body += nextStepsHTML([
+    `Complete CIP-003 through CIP-011 controls applicable for <strong>${rating} Impact</strong> BES Cyber Systems`,
+    'Document and maintain the BES Cyber Asset inventory with impact ratings, reviewed annually',
+    'Ensure Senior Manager reviews and approves categorization annually per CIP-002-5.1a R2',
+    rating === 'High' ? 'Implement all High Impact controls including 24/7 staffing requirements where applicable' : '',
+    'Consider EACMS and PACS associated systems in scope determination'
+  ].filter(Boolean));
+
+  const statusMap = { 'High': 'high', 'Medium': 'medium', 'Low': 'low' };
+  const labelMap = { 'High': 'HIGH IMPACT', 'Medium': 'MEDIUM IMPACT', 'Low': 'LOW IMPACT' };
+  document.getElementById('res002-criterion').textContent = criterion;
+  renderResult('res002', statusMap[rating], labelMap[rating], body, criterion);
+  setScore('cip002', rating === 'Low' ? 'pass' : rating === 'Medium' ? 'warn' : 'fail');
+  gapCounts['cip002'] = rating === 'High' ? 1 : 0;
+  updateOverall();
+}
+
+// ── CIP-003 LOGIC ─────────────────────────────────────
+function analyzeCIP003() {
+  const policies = document.getElementById('c3-policies').value;
+  const seniorMgr = document.getElementById('c3-seniorMgr').value;
+  const exceptions = document.getElementById('c3-exceptions').value;
+  const lowImpact = document.getElementById('c3-lowImpact').value;
+  const training = document.getElementById('c3-training').value;
+
+  const gaps = [];
+  const warns = [];
+
+  if (policies === 'none') gaps.push({ code: 'CIP-003 R1', text: 'Cyber security policies are not documented. R1 requires documented policies for all applicable CIP standards reviewed at least every 15 months.' });
+  else if (policies === 'partial') warns.push({ code: 'CIP-003 R1', type: 'warn', text: 'Policy gaps or overdue reviews detected. All CIP policy areas must be covered and reviewed within 15 calendar months.' });
+
+  if (seniorMgr === 'no') gaps.push({ code: 'CIP-003 R2', text: 'No Senior Manager designated. A documented individual with overall authority and responsibility for CIP compliance must be identified.' });
+  else if (seniorMgr === 'nodoc') warns.push({ code: 'CIP-003 R2', type: 'warn', text: 'Senior Manager identified but delegation of authority not documented. Document all delegations including name, title, date.' });
+
+  if (exceptions === 'none') gaps.push({ code: 'CIP-003 R3', text: 'No exception/deviation process. A documented process for exceptions to cyber security policies is required.' });
+  else if (exceptions === 'informal') warns.push({ code: 'CIP-003 R3', type: 'warn', text: 'Informal exception process. Exceptions must be documented and tracked through a formal process.' });
+
+  if (lowImpact === 'none') gaps.push({ code: 'CIP-003 R2.4', text: 'Low Impact BES Cyber Systems policy (Attachment 1) not addressed. TCA and removable media controls must be documented.' });
+  else if (lowImpact === 'partial') warns.push({ code: 'CIP-003 R2.4', type: 'warn', text: 'Attachment 1 requirements partially addressed. Ensure TCA, removable media, and physical controls are all covered.' });
+
+  if (training === 'annual') warns.push({ code: 'CIP-003 R4', type: 'warn', text: 'Cyber security awareness is annual. NERC requires at least once per calendar quarter through various methods.' });
+  else if (training === 'none') gaps.push({ code: 'CIP-003 R4', text: 'No cyber security awareness training program. Quarterly awareness delivery to all applicable personnel required.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+
+  let body = '';
+  if (gaps.length === 0 && warns.length === 0) {
+    body += rowHTML('Result', 'All assessed CIP-003 controls meet requirements.');
+    body += nextStepsHTML(['Maintain quarterly awareness training records', 'Ensure policy reviews are scheduled and completed within 15 months', 'Document all Senior Manager delegations promptly']);
+  } else {
+    body += gapHTML([...gaps, ...warns]);
+    gapCounts['cip003'] = gaps.length;
+    body += nextStepsHTML(['Develop or update cyber security policy suite covering all CIP standards', 'Formalize Senior Manager designation with signed letter', 'Implement documented exception tracking process', 'Schedule quarterly cyber security awareness sessions']);
+  }
+
+  renderResult('res003', status, label, body);
+  setScore('cip003', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-005 LOGIC ─────────────────────────────────────
+function c5_toggleIRA() {
+  const ira = document.getElementById('c5-ira').value === 'yes';
+  document.getElementById('c5-nest-ira')?.classList.toggle('show', ira);
+}
+
+function analyzeCIP005() {
+  const esp = document.getElementById('c5-esp').value;
+  const erc = document.getElementById('c5-erc').value;
+  const encrypt = document.getElementById('c5-encrypt').value;
+  const acls = document.getElementById('c5-acls').value;
+  const ira = document.getElementById('c5-ira').value === 'yes';
+  const auth = ira ? document.getElementById('c5-authMethod').value : 'n/a';
+  const jump = ira ? document.getElementById('c5-jumpHost').value : 'n/a';
+  const iraLog = ira ? document.getElementById('c5-iraLogging').value : 'n/a';
+  const timeout = ira ? document.getElementById('c5-timeout').value : 'n/a';
+
+  const gaps = [], warns = [];
+
+  if (esp === 'no') gaps.push({ code: 'CIP-005 R1.1', text: 'No Electronic Security Perimeter defined. All BCS with ERC must reside within a documented ESP.' });
+  else if (esp === 'partial') warns.push({ code: 'CIP-005 R1.1', type: 'warn', text: 'Some BCS are outside the ESP. All applicable BCS must be within a defined ESP.' });
+
+  if (erc === 'uncontrolled') gaps.push({ code: 'CIP-005 R1.2', text: 'ERC exists with uncontrolled/undocumented access points. All ESP access points must be identified and protected.' });
+  if (encrypt === 'partial') warns.push({ code: 'CIP-005 R1', type: 'warn', text: 'Not all inter-ESP communications are encrypted. Unencrypted links should be reviewed for compensating controls.' });
+  if (acls === 'no') gaps.push({ code: 'CIP-005 R1.3', text: 'ACL/firewall rules not documented. All inbound/outbound permissions must be documented with business justification.' });
+  else if (acls === 'partial') warns.push({ code: 'CIP-005 R1.3', type: 'warn', text: 'ACLs documented but not reviewed on change. Rules must be reviewed when changes are made.' });
+
+  if (ira) {
+    if (auth === 'single') gaps.push({ code: 'CIP-005 R2.1', text: 'IRA uses single-factor (password-only) authentication. Multi-Factor Authentication is required for all IRA to High/Medium BCS.' });
+    if (jump === 'no') gaps.push({ code: 'CIP-005 R2.2', text: 'No Intermediate System enforced for IRA. All IRA must traverse a controlled Intermediate System (Jump Host/Bastion).' });
+    else if (jump === 'partial') warns.push({ code: 'CIP-005 R2.2', type: 'warn', text: 'Some IRA sessions bypass the Intermediate System. All sessions must transit the IS without exception.' });
+    if (iraLog === 'no') gaps.push({ code: 'CIP-005 R2', text: 'IRA sessions not logged. Session logging with 90-day retention is required.' });
+    else if (iraLog === 'partial') warns.push({ code: 'CIP-005 R2', type: 'warn', text: 'IRA logging is partial. Full session activity must be captured and retained ≥90 days.' });
+    if (timeout === 'no') warns.push({ code: 'CIP-005 R2', type: 'warn', text: 'No session inactivity timeout. Automatic termination of idle remote sessions is a NERC best practice and expected control.' });
+  }
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+
+  let body = '';
+  if (gaps.length === 0 && warns.length === 0) {
+    body += rowHTML('Result', 'CIP-005 Electronic Security Perimeter and Remote Access controls are compliant.');
+    body += nextStepsHTML(['Review ESP diagrams quarterly for accuracy', 'Test IRA controls during annual Cyber Vulnerability Assessments', 'Validate MFA configuration after any authentication system changes']);
+  } else {
+    body += gapHTML([...gaps, ...warns]);
+    gapCounts['cip005'] = gaps.length;
+    body += nextStepsHTML(['Document all ESP access points and BCS placement', 'Implement MFA for all IRA sessions', 'Deploy Intermediate System (Jump Host) for IRA control', 'Enable comprehensive session logging with 90-day retention']);
+  }
+
+  renderResult('res005', status, label, body);
+  setScore('cip005', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-006 LOGIC ─────────────────────────────────────
+function analyzeCIP006() {
+  const psp = document.getElementById('c6-psp').value;
+  const accessCtrl = document.getElementById('c6-accessCtrl').value;
+  const logRet = document.getElementById('c6-logRetention').value;
+  const cctv = document.getElementById('c6-cctv').value;
+  const visitors = document.getElementById('c6-visitors').value;
+  const ports = document.getElementById('c6-ports').value;
+
+  const gaps = [], warns = [];
+
+  if (psp === 'no') gaps.push({ code: 'CIP-006 R1', text: 'No Physical Security Perimeter defined. Six-wall boundaries must be documented for all areas containing High/Medium BCS.' });
+  else if (psp === 'partial') warns.push({ code: 'CIP-006 R1', type: 'warn', text: 'PSP defined but not six-wall compliant. All boundaries (floor, ceiling, walls) must be addressed.' });
+  if (accessCtrl === 'none') gaps.push({ code: 'CIP-006 R1.1', text: 'No physical access controls at PSP entry points. Electronic or biometric access controls with logging are required.' });
+  else if (accessCtrl === 'key') warns.push({ code: 'CIP-006 R1.1', type: 'warn', text: 'Mechanical key access only — no electronic logging. CIP-006 requires logging of physical access; mechanical keys alone are insufficient.' });
+  if (logRet === 'none') gaps.push({ code: 'CIP-006 R1.6', text: 'Physical access logs not maintained. Access logs must be retained for 90 days minimum.' });
+  else if (logRet === 'less90') gaps.push({ code: 'CIP-006 R1.6', text: 'Physical access logs retained for less than 90 days. 90-day minimum retention is required by NERC Standards.' });
+  if (cctv === 'partial') warns.push({ code: 'CIP-006 R1', type: 'warn', text: 'Partial CCTV/alarm coverage. All PSP access points should be monitored.' });
+  if (visitors === 'none') gaps.push({ code: 'CIP-006 R2', text: 'No formal visitor control process. All visitors must be escorted and logged with entry/exit times.' });
+  else if (visitors === 'log-only') warns.push({ code: 'CIP-006 R2', type: 'warn', text: 'Visitor logging without escort requirement. Escort of all visitors within PSP is required.' });
+  if (ports === 'no') warns.push({ code: 'CIP-006 R3', type: 'warn', text: 'Maintenance and test ports are accessible without controls. Physical ports should be disabled or protected when not in use.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+  let body = gaps.length === 0 && warns.length === 0
+    ? rowHTML('Result', 'CIP-006 Physical Security controls are compliant.') + nextStepsHTML(['Review Physical Security Plan annually or upon significant changes', 'Test all physical access control systems quarterly', 'Train personnel on visitor escort procedures'])
+    : gapHTML([...gaps, ...warns]) + nextStepsHTML(['Formally document PSP boundaries with floor plans', 'Install electronic access control with logging at all PSP entry points', 'Ensure 90-day log retention for all physical access records', 'Implement and train formal visitor escort and logging procedures']);
+  gapCounts['cip006'] = gaps.length;
+  renderResult('res006', status, label, body);
+  setScore('cip006', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-007 LOGIC ─────────────────────────────────────
+function analyzeCIP007() {
+  const ports = document.getElementById('c7-ports').value;
+  const patchMon = document.getElementById('c7-patchMonitor').value;
+  const patchApp = document.getElementById('c7-patchApply').value;
+  const malware = document.getElementById('c7-malware').value;
+  const logging = document.getElementById('c7-logging').value;
+  const alertRev = document.getElementById('c7-alertReview').value;
+  const accounts = document.getElementById('c7-accounts').value;
+  const passwords = document.getElementById('c7-passwords').value;
+
+  const gaps = [], warns = [];
+
+  if (ports === 'no') gaps.push({ code: 'CIP-007 R1', text: 'Port and services review not performed. All logical network-accessible ports must be reviewed and unnecessary ports disabled.' });
+  else if (ports === 'partial') warns.push({ code: 'CIP-007 R1', type: 'warn', text: 'Ports review is partial. All enabled ports must be documented with business justification.' });
+
+  if (patchMon !== '35days') warns.push({ code: 'CIP-007 R2.1', type: 'warn', text: `Patch source monitoring frequency is "${patchMon}". NERC requires monitoring at least every 35 calendar days.` });
+  if (patchApp === 'delayed') warns.push({ code: 'CIP-007 R2.2', type: 'warn', text: 'Patches delayed without formal mitigation plan. All applicable patches must be applied or a formal mitigation plan created within 35 days of vendor release.' });
+  else if (patchApp === 'none') gaps.push({ code: 'CIP-007 R2', text: 'No patch management process. This is a critical CIP-007 R2 requirement.' });
+
+  if (malware === 'none') gaps.push({ code: 'CIP-007 R3', text: 'No malicious code prevention. AV/EDR or compensating controls required for all applicable BCS.' });
+  else if (malware === 'partial') warns.push({ code: 'CIP-007 R3', type: 'warn', text: 'Malicious code prevention not deployed on all applicable systems or signatures outdated.' });
+
+  if (logging === 'no') gaps.push({ code: 'CIP-007 R4', text: 'Security event logging not implemented. All R4.1 event types must be logged and retained ≥90 days.' });
+  else if (logging === 'partial') warns.push({ code: 'CIP-007 R4', type: 'warn', text: 'Partial logging — some R4.1 event types missing. Review required event types and ensure complete coverage.' });
+  if (alertRev === 'no') gaps.push({ code: 'CIP-007 R4.2', text: 'No alerting process for Cyber Security Incidents. Alerts must be reviewed within 15 minutes for High/Medium assets.' });
+  else if (alertRev === 'manual') warns.push({ code: 'CIP-007 R4.2', type: 'warn', text: 'Manual alert review may not meet 15-minute response requirement. Implement automated alerting.' });
+
+  if (accounts === 'many') gaps.push({ code: 'CIP-007 R5.1', text: 'Widespread shared/generic accounts. All accounts must be individually identified and authorized.' });
+  if (passwords === 'no') gaps.push({ code: 'CIP-007 R5.3', text: 'No password policy. Password complexity and change requirements are mandated by CIP-007 R5.' });
+  else if (passwords === 'partial') warns.push({ code: 'CIP-007 R5.3', type: 'warn', text: 'Password controls partially implemented. Ensure complexity is enforced and passwords changed on known compromise.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+  let body = gaps.length === 0 && warns.length === 0
+    ? rowHTML('Result', 'CIP-007 Systems Security Management controls are compliant.') + nextStepsHTML(['Maintain 35-day patch monitoring cadence with documented records', 'Review and update port/services documentation after any system change', 'Test alert response process quarterly'])
+    : gapHTML([...gaps, ...warns]) + nextStepsHTML(['Establish 35-day patch monitoring and tracking process', 'Deploy endpoint malicious code prevention on all applicable BCS', 'Implement SIEM or log management covering all R4.1 event types', 'Remediate shared accounts and enforce password complexity controls']);
+  gapCounts['cip007'] = gaps.length;
+  renderResult('res007', status, label, body);
+  setScore('cip007', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-010 LOGIC ─────────────────────────────────────
+function analyzeCIP010() {
+  const baseline = document.getElementById('c10-baseline').value;
+  const changeAuth = document.getElementById('c10-changeAuth').value;
+  const monFreq = document.getElementById('c10-monitorFreq').value;
+  const vulnFreq = document.getElementById('c10-vulnFreq').value;
+  const vulnMethod = document.getElementById('c10-vulnMethod').value;
+  const tca = document.getElementById('c10-tca').value;
+
+  const gaps = [], warns = [];
+
+  if (baseline === 'none') gaps.push({ code: 'CIP-010 R1.1', text: 'Baseline configurations not documented. OS, firmware, software inventory, security patches, and logical ports must be baselined.' });
+  else if (baseline === 'partial') warns.push({ code: 'CIP-010 R1.1', type: 'warn', text: 'Partial baseline documentation. Ensure all five components (OS, firmware, software, patches, ports) are documented for each BCS.' });
+
+  if (changeAuth === 'no') gaps.push({ code: 'CIP-010 R1.2', text: 'No change authorization process. All changes to BCS must be authorized and documented before implementation.' });
+  else if (changeAuth === 'partial') warns.push({ code: 'CIP-010 R1.2', type: 'warn', text: 'Emergency changes sometimes bypass authorization. Implement emergency change process that still documents and reviews changes.' });
+
+  if (monFreq === 'none') gaps.push({ code: 'CIP-010 R1.6', text: 'No baseline deviation monitoring. Automated or manual monitoring for unauthorized changes required every 35 days.' });
+  else if (monFreq === 'manual') warns.push({ code: 'CIP-010 R1.6', type: 'warn', text: 'Manual baseline monitoring — automated monitoring recommended for reliability and auditability.' });
+
+  if (vulnFreq !== 'annual') gaps.push({ code: 'CIP-010 R3', text: 'Vulnerability assessments not performed at least every 15 calendar months for High/Medium BCS.' });
+  if (vulnMethod === 'manual') warns.push({ code: 'CIP-010 R3', type: 'warn', text: 'Manual vulnerability assessments may miss technical vulnerabilities. Active scanning is recommended.' });
+
+  if (tca === 'no') gaps.push({ code: 'CIP-010 R4', text: 'Transient Cyber Assets and Removable Media connected to BCS without malware scanning or authorization. CIP-010 R4 controls are required.' });
+  else if (tca === 'partial') warns.push({ code: 'CIP-010 R4', type: 'warn', text: 'TCA/RM controls exist but are not consistently applied. Enforce the process for every connection.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+  let body = gaps.length === 0 && warns.length === 0
+    ? rowHTML('Result', 'CIP-010 Configuration Change Management controls are compliant.') + nextStepsHTML(['Schedule next vulnerability assessment within 15 months', 'Automate baseline deviation detection where possible', 'Review TCA/RM procedures with field technicians'])
+    : gapHTML([...gaps, ...warns]) + nextStepsHTML(['Document baseline configurations covering all five required components', 'Formalize change authorization process (including emergency change path)', 'Schedule and execute vulnerability assessments within 15-month cycle', 'Train all personnel on TCA/RM scanning requirements']);
+  gapCounts['cip010'] = gaps.length;
+  renderResult('res010', status, label, body);
+  setScore('cip010', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-013 LOGIC ─────────────────────────────────────
+function analyzeCIP013() {
+  const plan = document.getElementById('c13-plan').value;
+  const planReview = document.getElementById('c13-planReview').value;
+  const vulnNotify = document.getElementById('c13-vulnNotify').value;
+  const irCoord = document.getElementById('c13-irCoord').value;
+  const swInteg = document.getElementById('c13-swIntegrity').value;
+  const vendorRA = document.getElementById('c13-vendorRA').value;
+
+  const gaps = [], warns = [];
+
+  if (plan === 'no') gaps.push({ code: 'CIP-013 R1', text: 'No Supply Chain Risk Management Plan. A documented plan approved by Senior Manager is required for all High and Medium Impact BCS.' });
+  else if (plan === 'draft') warns.push({ code: 'CIP-013 R1', type: 'warn', text: 'SCRM Plan is a draft — not yet Senior Manager approved. Approval is required before implementation.' });
+
+  if (planReview === 'adhoc') warns.push({ code: 'CIP-013 R3', type: 'warn', text: 'No SCRM Plan review schedule. Review must occur at least every 15 calendar months.' });
+  else if (planReview === 'annual') warns.push({ code: 'CIP-013 R3', type: 'warn', text: 'Annual review may not meet 15-month requirement depending on calendar alignment. Ensure documented review dates.' });
+
+  if (vulnNotify === 'no') gaps.push({ code: 'CIP-013 R1.2.1', text: 'No process for vendor security vulnerability notifications. Plan must address how vendor advisories are received and acted upon.' });
+  else if (vulnNotify === 'informal') warns.push({ code: 'CIP-013 R1.2.1', type: 'warn', text: 'Informal vulnerability notification process. Formalize and document the process for receiving and acting on vendor security notices.' });
+
+  if (irCoord === 'no') gaps.push({ code: 'CIP-013 R1.2.2', text: 'No vendor coordination for incident response. The SCRM Plan must address how vendors are engaged during Cyber Security Incidents.' });
+
+  if (swInteg === 'no') gaps.push({ code: 'CIP-013 R1.2.5', text: 'No software integrity/authenticity verification. Hash or signature verification must be performed on vendor-supplied software before installation.' });
+  else if (swInteg === 'partial') warns.push({ code: 'CIP-013 R1.2.5', type: 'warn', text: 'Software verification is partial. All vendor software should be verified for integrity before installation on BCS.' });
+
+  if (vendorRA === 'no') gaps.push({ code: 'CIP-013 R1.2.6', text: 'Vendor remote access not controlled. Vendor/third-party remote access must be subject to the same CIP-005 R2 controls as any IRA.' });
+  else if (vendorRA === 'partial') warns.push({ code: 'CIP-013 R1.2.6', type: 'warn', text: 'Partial controls on vendor remote access. Ensure full CIP-005 R2 compliance for all vendor sessions.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+  let body = gaps.length === 0 && warns.length === 0
+    ? rowHTML('Result', 'CIP-013 Supply Chain Risk Management controls are compliant.') + nextStepsHTML(['Schedule next SCRM Plan review within 15 months', 'Register with vendor security notification programs (ICS-CERT, vendor portals)', 'Include SCRM requirements in all new vendor contracts'])
+    : gapHTML([...gaps, ...warns]) + nextStepsHTML(['Draft and obtain Senior Manager approval for SCRM Plan', 'Register with ICS-CERT and vendor security notification mailing lists', 'Include SCRM contract language in all new and renewed vendor agreements', 'Implement software hash verification process for all vendor-supplied software']);
+  gapCounts['cip013'] = gaps.length;
+  renderResult('res013', status, label, body);
+  setScore('cip013', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── CIP-014 LOGIC ─────────────────────────────────────
+function analyzeCIP014() {
+  const isTO = document.getElementById('c14-isTO').value;
+  const riskAssess = document.getElementById('c14-riskAssess').value;
+  const thirdParty = document.getElementById('c14-thirdParty').value;
+  const secPlan = document.getElementById('c14-secPlan').value;
+  const lawEnf = document.getElementById('c14-lawEnf').value;
+  const tactical = document.getElementById('c14-tactical').value;
+
+  if (isTO === 'no') {
+    renderResult('res014', 'low', 'NOT APPLICABLE', rowHTML('Status', 'Entity is not a Transmission Owner subject to CIP-014. No requirements apply.'));
+    setScore('cip014', 'pass');
+    return;
+  }
+
+  const gaps = [], warns = [];
+
+  if (riskAssess === 'none') gaps.push({ code: 'CIP-014 R1', text: 'Transmission Risk Assessment not performed. Assessment required within 5 years to identify Critical Transmission facilities.' });
+  else if (riskAssess === 'expired') gaps.push({ code: 'CIP-014 R1', text: 'Transmission Risk Assessment has expired (>5 years). A new assessment must be initiated.' });
+
+  if (thirdParty === 'no') gaps.push({ code: 'CIP-014 R2', text: 'Third-party verification of Risk Assessment not performed. An unaffiliated third party must review and verify the R1 assessment.' });
+
+  if (secPlan === 'none') gaps.push({ code: 'CIP-014 R5', text: 'No Physical Security Plan for identified Transmission facilities. A documented plan is required for each identified facility.' });
+  else if (secPlan === 'partial') warns.push({ code: 'CIP-014 R5', type: 'warn', text: 'Physical Security Plan does not cover all identified facilities. Each identified facility requires its own documented plan.' });
+
+  if (lawEnf === 'no') warns.push({ code: 'CIP-014 R5', type: 'warn', text: 'No law enforcement coordination documented. The physical security plan should address coordination with appropriate law enforcement entities.' });
+
+  if (tactical === 'no') gaps.push({ code: 'CIP-014 R5', text: 'Physical attack scenarios not addressed in security plan. The plan must consider physical attack threats and tactical security measures.' });
+  else if (tactical === 'partial') warns.push({ code: 'CIP-014 R5', type: 'warn', text: 'Physical threat scenarios partially addressed. Comprehensive threat scenarios including coordinated attack vectors should be considered.' });
+
+  const status = gaps.length > 0 ? 'gaps' : warns.length > 0 ? 'warnings' : 'compliant';
+  const label = gaps.length > 0 ? 'GAPS IDENTIFIED' : warns.length > 0 ? 'WARNINGS' : 'COMPLIANT';
+  let body = gaps.length === 0 && warns.length === 0
+    ? rowHTML('Result', 'CIP-014 Transmission Physical Security controls are compliant.') + nextStepsHTML(['Schedule next risk assessment within 5-year calendar', 'Maintain third-party verification relationship for next assessment cycle', 'Review physical security plans after any significant threat intelligence changes'])
+    : gapHTML([...gaps, ...warns]) + nextStepsHTML(['Initiate or renew Transmission Risk Assessment per CIP-014-3 R1 methodology', 'Engage unaffiliated third party to verify risk assessment findings', 'Develop Physical Security Plans for all identified Transmission facilities', 'Establish coordination relationship with DHS, FBI, or applicable law enforcement']);
+  gapCounts['cip014'] = gaps.length;
+  renderResult('res014', status, label, body);
+  setScore('cip014', gaps.length > 0 ? 'fail' : warns.length > 0 ? 'warn' : 'pass');
+}
+
+// ── EVIDENCE CHECKLIST ───────────────────────────────
+function toggleCheck(item) {
+  const cb = item.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  item.classList.toggle('checked', cb.checked);
+  updateProgress();
+  snapshotForms();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('#checklist .check-item');
+  const checked = document.querySelectorAll('#checklist .check-item.checked');
+  const pct = all.length ? Math.round((checked.length / all.length) * 100) : 0;
+  document.getElementById('evidence-bar').style.width = pct + '%';
+  document.getElementById('evidence-pct').textContent = `${checked.length} of ${all.length} items gathered`;
+}
+
+// ── INIT ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Restore the last active module
+  const s = loadState();
+  if (s.activeModule) {
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(s.activeModule)?.classList.add('active');
+    document.querySelector(`[onclick="showModule('${s.activeModule}')"]`)?.classList.add('active');
+  }
+  // Restore all form values
+  restoreForms();
+  // Restore all rendered results and sidebar scores
+  restoreResults();
+  updateOverall();
+});
+</script>
+</body>
+</html>
